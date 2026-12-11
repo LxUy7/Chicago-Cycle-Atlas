@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive look at Chicago bike-share station flows in September 2024.">
+  <title>Chicago Cycle Atlas</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/data.js"></script>
+  <script defer src="assets/geography.js"></script>
+  <script defer src="assets/model.js"></script>
+  <script defer src="assets/atlas.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#explore">Skip to the atlas</a>
+  <header class="topbar" id="top">
+    <a class="brand" href="#top">Chicago Cycle Atlas</a>
+    <nav aria-label="Atlas navigation">
+      <a href="#explore">Explore</a>
+    </nav>
+  </header>
+
+  <header class="feature">
+    <div class="feature-copy">
+      <p class="feature-date">September 2024 · Divvy trip records</p>
+      <h1>Chicago<br class="feature-break"> by bike</h1>
+      <p>Where do bikes arrive in the morning and leave in the evening? Follow the same stations from weekdays into the weekend.</p>
+      <a class="feature-link" href="#explore">Explore the pattern <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="feature-image">
+      <img src="assets/lakefront.jpg" alt="Cyclists on the Chicago Lakefront Trail next to Lake Michigan and the city skyline" width="1280" height="514" fetchpriority="high">
+      <figcaption>Lakefront Trail, Chicago · <a href="https://commons.wikimedia.org/wiki/File:Chicago_Lakefront_Trail_2023-09-09.jpg" target="_blank" rel="noopener">TheWxResearcher, CC0</a></figcaption>
+    </figure>
+  </header>
+
+  <main class="sheet" id="explore">
+    <div class="workspace">
+      <p class="load-status" id="load-status" role="status">Loading September station data…</p>
+      <noscript><p class="load-status">Enable JavaScript to compare stations and explore the linked charts.</p></noscript>
+
+      <div id="atlas" hidden>
+        <section class="study" aria-labelledby="study-title">
+          <div class="study-copy">
+            <h2 id="study-title">The weekday reversal</h2>
+            <p>How many stations gain bikes in the morning and lose them in the evening? Raise the minimum to see which reversals hold in each day group.</p>
+            <div class="amplitude-control">
+              <div><label for="amplitude">Minimum reversal</label><span><output id="amplitude-value" for="amplitude">0</output> bikes/day</span></div>
+              <input id="amplitude" type="range" min="0" max="35" step="0.5" value="0" aria-describedby="amplitude-rule">
+              <p id="amplitude-rule"></p>
+            </div>
+            <div id="phase-comparison" class="phase-comparison" aria-live="polite"></div>
+            <p id="phase-cohort" class="phase-cohort"></p>
+            <div class="study-note" id="phase-station"></div>
+            <a class="reading-link" href="#station-detail">See the selected station <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="phase-figure">
+            <div class="phase-controls controlbar">
+              <fieldset>
+                <legend>Day group</legend>
+                <div class="segmented" id="day-group">
+                  <button type="button" data-day="0" aria-pressed="true">Mon–Fri</button>
+                  <button type="button" data-day="1" aria-pressed="false">Sat–Sun</button>
+                </div>
+              </fieldset>
+              <label class="select-field">Vehicle<select id="vehicle"><option value="classic">Classic bikes</option><option value="all">All bikes</option><option value="electric">Electric bikes</option></select></label>
+              <label class="select-field">Events/day in both groups<select id="minimum"><option value="0">Any activity</option><option value="5">At least 5</option><option value="10" selected>At least 10</option><option value="20">At least 20</option><option value="40">At least 40</option></select></label>
+              <label class="select-field">AM and PM windows<select id="shift"><option value="-1">1 hour earlier</option><option value="0" selected>Standard hours</option><option value="1">1 hour later</option></select></label>
+            </div>
+            <div class="phase-frame">
+              <p id="phase-range" class="phase-range"></p>
+              <div id="phase-plot" class="phase-plot"></div>
+              <div class="phase-caption"><p><span class="phase-key" aria-hidden="true"></span>One dot per station. The open circle shows the selected station in the other day group. <a href="#station-search">Find a station</a></p><button id="focus-reversals" type="button" aria-pressed="false">Highlight reversals</button></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="detail-intro" id="station-detail">
+          <div><h2>Follow a station</h2><p>Check its daily rhythm, location and underlying counts.</p></div>
+          <button id="example" class="plain-button" type="button">Return to Dearborn</button>
+        </div>
+        <div class="controlbar detail-controls">
+          <fieldset class="window-field">
+            <legend>Time window on the map</legend>
+            <div class="segmented" id="window-group">
+              <button type="button" data-window="7,10" aria-pressed="true">Morning</button>
+              <button type="button" data-window="16,19" aria-pressed="false">Evening</button>
+              <button type="button" data-window="0,24" aria-pressed="false">All day</button>
+            </div>
+          </fieldset>
+          <form id="station-form" class="search-field">
+            <label for="station-search">Find a station</label>
+            <div class="search-box"><input type="search" id="station-search" list="station-options" placeholder="Name or ID" autocomplete="off"><button type="submit" aria-label="Find station">↵</button></div>
+            <datalist id="station-options"></datalist>
+          </form>
+        </div>
+
+        <p id="status" class="sr-only" role="status"></p>
+
+        <div class="analysis-grid">
+          <section class="panel map-panel" aria-labelledby="map-title">
+            <header class="panel-heading map-heading">
+              <div><h2 id="map-title">Station map</h2><p id="map-context"></p></div>
+              <label class="sr-only" for="map-metric">Map metric</label>
+              <select id="map-metric"><option value="net">Net flow</option><option value="volume">Trip activity</option></select>
+            </header>
+            <div class="map-canvas" id="map-canvas">
+              <div id="map" class="map" aria-label="Interactive map of Chicago bike-share stations"></div>
+              <div class="map-tools" id="map-tools" aria-label="Map extent">
+                <button type="button" data-extent="core" aria-pressed="true">Central Chicago</button>
+                <button type="button" data-extent="all" aria-pressed="false">All stations</button>
+              </div>
+              <div class="map-tooltip" id="map-tooltip" hidden></div>
+            </div>
+            <footer class="map-footer"><div class="map-legend" id="map-legend"></div><span id="map-count"></span></footer>
+          </section>
+
+          <section class="panel chart-panel" aria-labelledby="station-title">
+            <header class="panel-heading station-heading">
+              <div><h2 id="station-title" tabindex="-1">Station profile</h2><p id="station-context"></p></div>
+              <div class="day-legend" id="day-legend"></div>
+            </header>
+            <div id="profile" class="profile" aria-label="Hour-by-hour net flow profile"></div>
+            <div class="profile-controls">
+              <p>Drag across hours to update the map.</p>
+              <div class="hour-inputs">
+                <label for="start-hour">From</label><select id="start-hour"></select>
+                <label for="end-hour">to</label><select id="end-hour"></select>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel ranks-panel" aria-labelledby="ranks-title">
+            <header class="panel-heading rank-heading">
+              <div><h2 id="ranks-title">Compare stations</h2><p id="rank-context"></p></div>
+              <div id="rank-modes" class="segmented compact">
+                <button type="button" data-rank="reversal" aria-pressed="true">Reversals</button>
+                <button type="button" data-rank="similar" aria-pressed="false">Similar rhythms</button>
+              </div>
+            </header>
+            <div id="ranking" class="ranking"></div>
+            <section id="neighbor-comparison" class="neighbor-comparison" aria-labelledby="neighbor-title" hidden>
+              <h3 id="neighbor-title">Hourly net arrivals per day</h3>
+              <p id="neighbor-context"></p>
+              <div id="neighbor-legend" class="neighbor-legend"></div>
+              <div id="neighbor-chart" class="neighbor-chart"></div>
+              <button id="neighbor-reference" class="plain-button" type="button">Use this neighbor as the reference</button>
+            </section>
+          </section>
+        </div>
+
+        <section class="evidence" aria-labelledby="evidence-title">
+          <div class="section-heading"><h2 id="evidence-title">Check the evidence</h2><p id="evidence-station"></p></div>
+          <div class="evidence-grid">
+            <section class="panel" aria-labelledby="counts-title">
+              <header class="panel-heading"><div><h3 id="counts-title">Counts behind the map</h3><p id="counts-context"></p></div></header>
+              <div id="counts"></div>
+            </section>
+            <section class="panel" aria-labelledby="sensitivity-title">
+              <header class="panel-heading sensitivity-heading"><div><h3 id="sensitivity-title">Does the reversal hold?</h3><p id="sensitivity-context"></p></div>
+              </header>
+              <div id="sensitivity"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sources">
+        <p class="credits">Sources <a href="https://divvybikes.com/system-data" target="_blank" rel="noopener">Divvy System Data</a>, <a href="https://data.cityofchicago.org/d/igwz-8jzy" target="_blank" rel="noopener">City of Chicago</a>, <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/" target="_blank" rel="noopener">Natural Earth</a></p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
