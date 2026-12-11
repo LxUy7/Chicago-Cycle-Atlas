@@ -55,5 +55,4 @@ The script writes `data/processed/station-events-2024-09.json` and `assets/data.
 
 - Trip records and terms. [Divvy System Data](https://divvybikes.com/system-data) · [September archive](https://divvy-tripdata.s3.amazonaws.com/202409-divvy-tripdata.zip) · [October archive](https://divvy-tripdata.s3.amazonaws.com/202410-divvy-tripdata.zip) · [Data License Agreement](https://divvybikes.com/data-license-agreement)
 - Map boundaries. [City of Chicago](https://data.cityofchicago.org/d/igwz-8jzy) · [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/)
-- Lakefront Trail photo by TheWxResearcher, CC0. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chicago_Lakefront_Trail_2023-09-09.jpg)
 - IBM Plex Sans is distributed under the included [SIL Open Font License](assets/IBM-Plex-OFL.txt).
