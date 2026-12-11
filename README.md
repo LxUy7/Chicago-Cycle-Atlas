@@ -2,7 +2,9 @@
 
 An interactive visual analytics study of Chicago bike-share station flows in September 2024. The demo applies methods from Chapters 2–4 of *Visual Analytics for Data Scientists* to compare weekdays and weekends, inspect station-level evidence, and find similar hourly profiles.
 
-![Scatterplot showing 81 weekday reversals and 11 weekend reversals among 385 stations at a threshold of one bike per day](assets/preview.png)
+![Scatterplot showing 17 weekday reversals and zero weekend reversals among 385 stations at a threshold of 7.5 bikes per day](assets/preview.png)
+
+![Map of morning station flows in central Chicago alongside the weekday and weekend hourly profiles for Dearborn Street and Monroe Street](assets/station-detail.png)
 
 ## Run the demo
 
